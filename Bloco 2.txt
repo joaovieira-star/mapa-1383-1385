@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Crise 1383–1385 — Mapa Interactivo (visual, resumido)</title>
+
+<!-- Leaflet CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+ integrity="sha256-sA+e2kYkH2v+g2F6tqg8qgJg2w6h5m+0w3f2b7g5r3s=" crossorigin=""/>
+
+<style>
+  html,body,#map { height: 100%; margin:0; padding:0; }
+  body {
+    font-family: "Georgia", serif;
+    background: #f2e6cf; /* pergaminho claro */
+    color: #2b230f;
+  }
+  .map-container {
+    box-shadow: 0 0 0 6px #d9c7a0 inset;
+    border: 6px solid #c9b08a;
+    height: 92vh;
+    margin: 20px auto;
+    width: 95%;
+    max-width: 1100px;
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .leaflet-popup-content-wrapper {
+    background: linear-gradient(#fbf0d9, #f3e1c0);
+    border: 2px solid #a67b46;
+    box-shadow: none;
+    font-size: 15px;
+  }
+  .leaflet-popup-tip {
+    background: #f3e1c0;
+  }
+  .titulo {
+    text-align:center;
+    padding:12px 0;
+    font-size:20px;
+    font-weight:bold;
+    color:#4a3820;
+    letter-spacing:0.6px;
+  }
+  /* marcador medieval simples */
+  .medieval-marker {
+    width: 20px;
+    height: 20px;
+    background: radial-gradient(circle at 30% 30%, #fff8d9, #c48f3b 60%);
+    border: 2px solid #5a3b15;
+    border-radius: 50%;
+    box-shadow: 0 2px 0 #37250f;
+    display:block;
+  }
+  .legend {
+    background: rgba(243,225,192,0.95);
+    padding: 8px 10px;
+    border: 1px solid #b6915f;
+    color:#332611;
+    font-size:14px;
+    border-radius:6px;
+  }
+</style>
+</head>
+<body>
+  <div class="titulo">Crise de 1383–1385 — Batalhas principais (mapa para turma do 8.º ano)</div>
+  <div class="map-container" id="map"></div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+   integrity="sha256-o6Q1q3s6bYq8m2pJfQm8bF9Ykz0vM1k4Xh2r5q3t4g8=" crossorigin=""></script>
+
+  <script>
+    // Base map (usamos OpenStreetMap)
+    const map = L.map('map').setView([39.0, -8.0], 7);
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: 'Mapa base: © OpenStreetMap contributors',
+      maxZoom: 18
+    }).addTo(map);
+
+    // Estilo do marcador (ícone circular simples estilo medieval)
+    const MedievalIcon = L.DivIcon.extend({
+      options: {
+        className: '',
+        iconSize: [24,24],
+        html: '<span class="medieval-marker" title="Local histórico"></span>'
+      }
+    });
+
+    const icon = new MedievalIcon();
+
+    // GeoJSON embebido (idêntico ao ficheiro .geojson fornecido)
+    const batalhas = {
+      "type": "FeatureCollection",
+      "features": [
+        {
+          "type":"Feature",
+          "properties":{
+            "nome":"Batalha de Atoleiros",
+            "ano":"6 Abril 1384",
+            "descricao":"Pequena força portuguesa liderada por Nuno Álvares Pereira derrota a cavalaría castelhana. Utilizou-se a táctica do quadrado.",
+            "comandantes":"Nuno Álvares Pereira (PT) vs Fernando Sánchez de Tovar (CT)",
+            "resultado":"Vitória portuguesa"
+          },
+          "geometry":{"type":"Point","coordinates":[-7.626,39.021]}
+        },
+        {
+          "type":"Feature",
+          "properties":{
+            "nome":"Cerco de Lisboa",
+            "ano":"1384",
+            "descricao":"Forças castelhanas sitiam Lisboa; o cerco é levantado com prejuízo para o invasor.",
+            "comandantes":"Forças castelhanas vs defesa lisboeta / portugueses",
+            "resultado":"Levantamento do cerco"
+          },
+          "geometry":{"type":"Point","coordinates":[-9.1393366,38.7222524]}
+        },
+        {
+          "type":"Feature",
+          "properties":{
+            "nome":"Trancoso (confrontos)",
+            "ano":"1385 (contexto)",
+            "descricao":"Acções militares na região; confrontos locais entre portugueses e contingentes castelhanos.",
+            "comandantes":"Forças locais portuguesas",
+            "resultado":"Vitória portuguesa (local)"
+          },
+          "geometry":{"type":"Point","coordinates":[-7.3491442,40.7787604]}
+        },
+        {
+          "type":"Feature",
+          "properties":{
+            "nome":"Batalha de Aljubarrota",
+            "ano":"14 Agosto 1385",
+            "descricao":"Batalha decisiva que assegura a independência de Portugal; vitória contundente portuguesa.",
+            "comandantes":"João I / Nuno Álvares Pereira (PT) vs João I de Castela (CT)",
+            "resultado":"Vitória decisiva portuguesa"
+          },
+          "geometry":{"type":"Point","coordinates":[-8.83806,39.63806]}
+        }
+      ]
+    };
+
+    // Função para ligar cada feature com marcador e pop-up
+    function onEachFeature(feature, layer) {
+      if (!feature.properties) return;
+      const p = feature.properties;
+      const html = `
+        <div style="font-weight:700;margin-bottom:6px;">${p.nome}</div>
+        <div style="font-size:13px;"><b>Ano:</b> ${p.ano}</div>
+        <div style="margin-top:6px;font-size:13px;">${p.descricao}</div>
+        <div style="margin-top:6px;font-size:12px;color:#4a3a21;"><b>Comandantes:</b> ${p.comandantes}</div>
+        <div style="margin-top:6px;font-size:12px;"><b>Resultado:</b> ${p.resultado}</div>
+      `;
+      layer.bindPopup(html, {maxWidth: 280});
+    }
+
+    // Adicionar GeoJSON com marcadores personalizados
+    L.geoJSON(batalhas, {
+      pointToLayer: function(feature, latlng) {
+        return L.marker(latlng, {icon: icon});
+      },
+      onEachFeature: onEachFeature
+    }).addTo(map);
+
+    // Legenda simples
+    const legend = L.control({position: 'bottomright'});
+    legend.onAdd = function() {
+      const div = L.DomUtil.create('div', 'legend');
+      div.innerHTML = '<b>Legenda</b><br><span style="display:inline-block;width:14px;height:14px;background:#c48f3b;border:1px solid #5a3b15;border-radius:50%;margin-right:6px;vertical-align:middle;"></span> Local de batalha / cerco';
+      return div;
+    };
+    legend.addTo(map);
+
+    // Ajuste: enquadrar todas as features
+    const bounds = L.geoJSON(batalhas).getBounds();
+    map.fitBounds(bounds.pad(0.25));
+  </script>
+</body>
+</html>
